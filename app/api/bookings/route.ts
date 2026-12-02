@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { notifyBookingCreated } from "@/lib/notify";
 
 const SLOTS = ["07:00", "09:00", "11:00", "14:00", "16:00", "18:00"];
 const MAX_DAYS_AHEAD = 60;
@@ -85,6 +86,8 @@ export async function POST(req: Request) {
     },
   });
 
+  await notifyBookingCreated(booking.id);
   return NextResponse.json({ id: booking.id }, { status: 201 });
 }
+
 

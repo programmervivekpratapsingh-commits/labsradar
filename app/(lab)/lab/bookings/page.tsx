@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { notifyCompleted, notifyCancelled } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ async function updateStatus(formData: FormData) {
 
   if (next === "COMPLETED" && booking.status === "CONFIRMED") {
     await prisma.booking.update({ where: { id }, data: { status: "COMPLETED" } });
+    await notifyCompleted(id);
   }
 
   if (
@@ -34,6 +36,7 @@ async function updateStatus(formData: FormData) {
     (booking.status === "PENDING" || booking.status === "CONFIRMED")
   ) {
     await prisma.booking.update({ where: { id }, data: { status: "CANCELLED" } });
+    await notifyCancelled(id, false);
   }
 
   revalidatePath("/lab/bookings");
@@ -131,4 +134,5 @@ export default async function LabBookingsPage() {
     </main>
   );
 }
+
 

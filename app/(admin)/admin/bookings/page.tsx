@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { notifyCancelled } from "@/lib/notify";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 
 export const dynamic = "force-dynamic";
@@ -68,6 +69,8 @@ async function refundAndCancel(a: {
     }),
   ]);
 
+  await notifyCancelled(a.bookingId, true);
+
   return "refunded";
 }
 
@@ -94,6 +97,7 @@ async function cancelBooking(formData: FormData) {
     } else {
       await prisma.booking.update({ where: { id }, data: { status: "CANCELLED" } });
       result = "cancelled";
+      await notifyCancelled(id, false);
     }
   }
 
@@ -217,3 +221,4 @@ export default async function AdminBookingsPage({
     </main>
   );
 }
+

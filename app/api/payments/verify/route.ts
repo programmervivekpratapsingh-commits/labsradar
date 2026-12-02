@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { notifyPaymentConfirmed } from "@/lib/notify";
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -60,5 +61,8 @@ export async function POST(req: Request) {
     }),
   ]);
 
+  await notifyPaymentConfirmed(booking.id);
+
   return NextResponse.json({ ok: true });
 }
+
